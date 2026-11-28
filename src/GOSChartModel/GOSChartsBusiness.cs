@@ -605,6 +605,48 @@ public class GOSChartsBusiness : IGOSChartsBusiness
         return EncodePng(chart);
     }
 
+    public byte[] RenderCartesianChart(OffscreenCartesianChart request, FormatImage format)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Width <= 0 || request.Height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(request), "Width and height must be positive.");
+
+        var chart = new SKCartesianChart
+        {
+            Width = request.Width,
+            Height = request.Height,
+            Background = SKColors.White,
+            DrawMarginFrame = DrawMarginFrame,
+            AnimationsSpeed = TimeSpan.FromMilliseconds(0),
+            EasingFunction = null,
+            LegendBackgroundPaint = new SolidColorPaint { Color = SKColors.White },
+            Series = request.Series,
+            Sections = request.Sections,
+            VisualElements = request.VisualElements,
+        };
+        if (request.XAxes.Count > 0)
+            chart.XAxes = request.XAxes;
+        if (request.YAxes.Count > 0)
+            chart.YAxes = request.YAxes;
+        if (!string.IsNullOrWhiteSpace(request.Title))
+            chart.Title = CreateExportTitle(request.Title, request.Width, request.TextScale);
+        chart.LegendPosition = request.Legend;
+        if (request.Legend != LegendPosition.Hidden)
+            chart.Legend = new LiveLegendLigth(request.Legend == LegendPosition.Right || request.Legend == LegendPosition.Left) { TextScale = request.TextScale };
+
+        return format == FormatImage.SVG ? EncodeSvg(chart) : EncodePng(chart);
+    }
+
+    /// <summary>O mesmo SVG que o <see cref="SaveChart"/> grava em arquivo, mas em memoria (E166).</summary>
+    private static byte[] EncodeSvg(InMemorySkiaSharpChart chart)
+    {
+        using var stream = new MemoryStream();
+        // O canvas SVG so termina o documento quando e descartado: descartar ANTES de ler o fluxo.
+        using (SKCanvas svgCanvas = SKSvgCanvas.Create(SKRect.Create(chart.Width, chart.Height), stream))
+            chart.DrawOnCanvas(svgCanvas);
+        return stream.ToArray();
+    }
+
     /// <summary>O mesmo PNG que o <c>SaveImage</c> grava em arquivo, mas em memoria.</summary>
     private static byte[] EncodePng(InMemorySkiaSharpChart chart)
     {

@@ -71,4 +71,51 @@ public sealed class GOSChartsBusinessInMemoryRenderTests
         bitmap.Height.Should().Be(height);
         InkedPixels(bitmap).Should().BeGreaterThan(width * height / 10, "as fatias ocupam boa parte da imagem");
     }
+
+    // E166, passo 1: a entrada geral fora da tela, com os eixos montados por quem chama.
+    private static OffscreenCartesianChart Request(int width, int height) =>
+        new(Lines(), [new Axis { Name = "2θ (°)" }], [new Axis { Name = "Intensity", Labeler = _ => string.Empty }], width, height)
+        {
+            Title = "Three samples",
+            Legend = LegendPosition.Right,
+        };
+
+    [Theory]
+    [InlineData(2480, 1600)]
+    [InlineData(800, 1200)]
+    public void RenderCartesianChart_ShouldReturnPngOfTheRequestedSize_WhenFormatIsPng(int width, int height)
+    {
+        // Act
+        byte[] png = business.RenderCartesianChart(Request(width, height), GOSChartsBusiness.FormatImage.PNG);
+
+        // Assert
+        png.Take(PngSignature.Length).Should().Equal(PngSignature);
+        using SKBitmap bitmap = SKBitmap.Decode(png);
+        bitmap.Width.Should().Be(width);
+        bitmap.Height.Should().Be(height);
+        InkedPixels(bitmap).Should().BeGreaterThan(width, "as curvas, os eixos e o titulo estao desenhados");
+    }
+
+    [Fact]
+    public void RenderCartesianChart_ShouldReturnCompleteSvg_WhenFormatIsSvg()
+    {
+        // Act
+        byte[] svg = business.RenderCartesianChart(Request(1200, 800), GOSChartsBusiness.FormatImage.SVG);
+
+        // Assert
+        string text = System.Text.Encoding.UTF8.GetString(svg);
+        text.Should().Contain("<svg");
+        text.TrimEnd().Should().EndWith("</svg>", "o canvas foi descartado antes de ler o fluxo, entao o documento fecha");
+        text.Should().Contain("<path", "as curvas sao desenhadas como caminhos");
+    }
+
+    [Fact]
+    public void RenderCartesianChart_ShouldRefuseEmptySize()
+    {
+        // Act
+        Action act = () => business.RenderCartesianChart(Request(0, 600), GOSChartsBusiness.FormatImage.PNG);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
 }

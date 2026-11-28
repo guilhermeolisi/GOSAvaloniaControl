@@ -21,6 +21,12 @@ public interface IGOSChartsBusiness
     /// </summary>
     byte[] RenderCartesianChartPng(IEnumerable<ISeries> series, string title, string xLabel, string yLabel, LegendPosition legend, int width, int height, double? xmin, double? xmax, double? ymin, double? ymax, double textScale = 1);
 
+    /// <summary>
+    /// Um grafico cartesiano com eixos, secoes e elementos visuais montados pelo chamador, como PNG ou SVG em memoria,
+    /// no tema claro e sem arquivo (E166: o grafico de varias amostras do agente MCP).
+    /// </summary>
+    byte[] RenderCartesianChart(OffscreenCartesianChart request, FormatImage format);
+
     /// <summary>A pizza como PNG em memoria, no tema claro e sem arquivo (E118). <paramref name="textScale"/> como no cartesiano.</summary>
     byte[] RenderPieChartPng(IEnumerable<ISeries> series, string title, LegendPosition legend, int width, int height, double textScale = 1);
 }
