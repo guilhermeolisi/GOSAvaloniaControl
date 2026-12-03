@@ -56,6 +56,21 @@ public sealed class GOSChartsBusinessInMemoryRenderTests
         InkedPixels(bitmap).Should().BeGreaterThan(width, "as curvas, os eixos e o titulo estao desenhados");
     }
 
+    /// <summary>E344: dois graficos desenhados ao mesmo tempo saem iguais aos desenhados sozinhos (a moldura nao e partilhada).</summary>
+    [Fact]
+    public void RenderCartesianChartPng_ShouldGiveTheSameImage_WhenChartsAreRenderedAtTheSameTime()
+    {
+        byte[] Render(int width) => business.RenderCartesianChartPng(Lines(), "Fit", "x", "y", LegendPosition.Bottom, width, width / 2, null, null, null, null);
+        int[] widths = [600, 800, 1000, 1200];
+        byte[][] alone = [.. widths.Select(Render)];
+
+        var together = new byte[40][];
+        Parallel.For(0, together.Length, new ParallelOptions { MaxDegreeOfParallelism = 8 }, i => together[i] = Render(widths[i % widths.Length]));
+
+        int different = Enumerable.Range(0, together.Length).Count(i => !together[i].SequenceEqual(alone[i % widths.Length]));
+        different.Should().Be(0);
+    }
+
     [Theory]
     [InlineData(900, 900, 1)]
     [InlineData(1800, 1600, 2)]

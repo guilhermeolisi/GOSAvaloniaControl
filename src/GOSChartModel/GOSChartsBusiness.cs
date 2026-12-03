@@ -23,17 +23,16 @@ public class GOSChartsBusiness : IGOSChartsBusiness
     static IColorServices colorServices;
     static IFileServices fileServices;
 
-    static DrawMarginFrame DrawMarginFrame;
+    /// <summary>Uma moldura por grafico: ela guarda a geometria desenhada, e dois graficos ao mesmo tempo trocavam a posicao.</summary>
+    static DrawMarginFrame CreateDrawMarginFrame() => new()
+    {
+        Fill = null,
+        Stroke = new SolidColorPaint { Color = SKColors.Black },
+    };
     static LiveLegendBase _legendBase;
     static double lightLightness;
     static GOSChartsBusiness()
     {
-
-        DrawMarginFrame = new DrawMarginFrame
-        {
-            Fill = null,
-            Stroke = new SolidColorPaint { Color = SKColors.Black },
-        };
 
         _legendBase = new LiveLegendLigth();
         lightLightness = 0.44;
@@ -528,7 +527,7 @@ public class GOSChartsBusiness : IGOSChartsBusiness
             Width = width,
             Height = height,
             Background = SKColors.White,
-            DrawMarginFrame = DrawMarginFrame,
+            DrawMarginFrame = CreateDrawMarginFrame(),
             AnimationsSpeed = TimeSpan.FromMilliseconds(0),
             EasingFunction = null,
             LegendBackgroundPaint = new SolidColorPaint { Color = SKColors.White },
@@ -616,7 +615,7 @@ public class GOSChartsBusiness : IGOSChartsBusiness
             Width = request.Width,
             Height = request.Height,
             Background = SKColors.White,
-            DrawMarginFrame = DrawMarginFrame,
+            DrawMarginFrame = CreateDrawMarginFrame(),
             AnimationsSpeed = TimeSpan.FromMilliseconds(0),
             EasingFunction = null,
             LegendBackgroundPaint = new SolidColorPaint { Color = SKColors.White },
